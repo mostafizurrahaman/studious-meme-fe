@@ -179,7 +179,7 @@ export function SearchBox() {
                     className="group flex items-center gap-3 rounded-xl border border-border/50 bg-card p-2 transition-all hover:border-primary/50 hover:shadow-md"
                   >
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {product.images[0] ? (
+                      {product.images?.[0] ? (
                         <Image
                           src={product.images[0]}
                           alt={product.title}

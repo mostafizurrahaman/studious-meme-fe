@@ -212,7 +212,7 @@ export function OrderDetailClient({
               >
                 <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-muted">
                   <Image
-                    src={item.image}
+                    src={item.image || '/icon.png'}
                     alt={item.title}
                     title={item.title}
                     fill

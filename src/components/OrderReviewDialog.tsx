@@ -202,7 +202,7 @@ export function OrderReviewDialog({
                 <div className="flex gap-3 rounded-2xl border bg-background p-3 text-sm">
                   <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-muted">
                     <Image
-                      src={selectedItem.image}
+                      src={selectedItem.image || '/icon.png'}
                       alt={selectedItem.title}
                       title={selectedItem.title}
                       fill
