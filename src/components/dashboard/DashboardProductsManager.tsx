@@ -1224,11 +1224,6 @@ export function DashboardProductsManager({
                   disabled={isPending || isCreating}
                   className="gap-2"
                   onClick={productCreateForm.handleSubmit(async values => {
-                    if (productImageFiles.length === 0) {
-                      toast.error('At least one product image is required.');
-                      return;
-                    }
-
                     setIsCreating(true);
                     const result = await createProduct({
                       title: values.title.trim(),
@@ -1253,11 +1248,12 @@ export function DashboardProductsManager({
                       sellingUnit: values.sellingUnit,
                       isFeatured: values.isFeatured,
                       isNoCOD: values.isNoCOD,
-                      imageAlt: values.imageAlt?.trim()
-                        ? Array(productImageFiles.length).fill(
-                            values.imageAlt.trim(),
-                          )
-                        : undefined,
+                      imageAlt:
+                        values.imageAlt?.trim() && productImageFiles.length > 0
+                          ? Array(productImageFiles.length).fill(
+                              values.imageAlt.trim(),
+                            )
+                          : undefined,
                       metaTitle: values.metaTitle?.trim() || undefined,
                       metaDescription:
                         values.metaDescription?.trim() || undefined,
@@ -1336,10 +1332,10 @@ export function DashboardProductsManager({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium text-muted-foreground">
-                    Product images
+                    Product images (optional)
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Click or drop to upload up to 5 images.
+                    Click or drop to upload up to 5 images (optional).
                   </p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {productImagePreviews.length > 0 ? (
@@ -1680,12 +1676,14 @@ export function DashboardProductsManager({
                                           sellingUnit: values.sellingUnit,
                                           isFeatured: values.isFeatured,
                                           isNoCOD: values.isNoCOD,
-                                          imageAlt: values.imageAlt?.trim()
-                                            ? Array(
-                                                getEditingImagePayload()
-                                                  ?.length || 1,
-                                              ).fill(values.imageAlt.trim())
-                                            : undefined,
+                                          imageAlt:
+                                            values.imageAlt?.trim() &&
+                                            (getEditingImagePayload()?.length || 0) > 0
+                                              ? Array(
+                                                  getEditingImagePayload()
+                                                    ?.length || 0,
+                                                ).fill(values.imageAlt.trim())
+                                              : undefined,
                                           metaTitle:
                                             values.metaTitle?.trim() ||
                                             undefined,
@@ -1834,10 +1832,10 @@ export function DashboardProductsManager({
                                     </div>
                                     <div className="min-w-0 flex-1">
                                       <div className="text-xs font-medium text-muted-foreground">
-                                        Product images
+                                        Product images (optional)
                                       </div>
                                       <p className="text-xs text-muted-foreground">
-                                        Click or drop to add more images.
+                                        Click or drop to add more images (optional).
                                       </p>
                                       <div className="mt-2 grid grid-cols-2 gap-2">
                                         {editingProductImagePreviews.length >
