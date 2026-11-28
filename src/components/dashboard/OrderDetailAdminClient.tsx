@@ -131,7 +131,7 @@ export function OrderDetailAdminClient({
             <div key={item.sku} className="flex gap-4 rounded-lg border p-3">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
                 <Image
-                  src={item.image}
+                  src={item.image || '/icon.png'}
                   alt={item.title}
                   fill
                   sizes="64px"
