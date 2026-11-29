@@ -69,6 +69,15 @@ function getAdminNavigationItems(role: AuthRole): DashboardNavigationItem[] {
       href: `${base}/products`,
       description: 'Manage product catalog',
     },
+    ...(role !== 'MODERATOR'
+      ? [
+          {
+            label: 'Product Trash',
+            href: `${base}/products/trash`,
+            description: 'Recover or purge deleted products',
+          },
+        ]
+      : []),
     {
       label: 'Product Questions',
       href: `${base}/product-questions`,
@@ -166,6 +175,11 @@ function getSuperAdminNavigationItems(
       label: 'Products',
       href: `${base}/products`,
       description: 'Manage product catalog',
+    },
+    {
+      label: 'Product Trash',
+      href: `${base}/products/trash`,
+      description: 'Recover or purge deleted products',
     },
     {
       label: 'Product Questions',

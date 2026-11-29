@@ -54,6 +54,13 @@ export type BackendProduct = {
   isFeatured: boolean;
   isNoCOD: boolean;
   isActive: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  purgeAt?: string;
+  daysRemaining?: number;
+  brandName?: string;
+  categoryName?: string;
+  subCategoryName?: string;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -455,15 +462,18 @@ function toFormData(payload: Record<string, unknown>) {
   return formData;
 }
 
-function revalidateProductCaches(slug: string, nextSlug?: string) {
-  const tagsToInvalidate = [
+function revalidateProductCaches(slug?: string, nextSlug?: string) {
+  const tagsToInvalidate: string[] = [
     CACHE_TAGS.PRODUCTS,
     CACHE_TAGS.SEARCH,
     CACHE_TAGS.HOME_CONTENT,
     CACHE_TAGS.FEATURED_PRODUCTS,
     CACHE_TAGS.LATEST_PRODUCTS,
-    CACHE_TAGS.PRODUCT(slug),
   ];
+
+  if (slug) {
+    tagsToInvalidate.push(CACHE_TAGS.PRODUCT(slug));
+  }
 
   if (nextSlug && nextSlug !== slug) {
     tagsToInvalidate.push(CACHE_TAGS.PRODUCT(nextSlug));
@@ -482,12 +492,16 @@ function revalidateProductCaches(slug: string, nextSlug?: string) {
     revalidatePath('/');
     revalidatePath('/category', 'layout');
     revalidatePath('/shop-by-brands');
-    revalidatePath(`/product/${slug}`);
+    if (slug) {
+      revalidatePath(`/product/${slug}`);
+    }
     if (nextSlug && nextSlug !== slug) {
       revalidatePath(`/product/${nextSlug}`);
     }
     revalidatePath('/dashboard/admin/products');
     revalidatePath('/dashboard/super-admin/products');
+    revalidatePath('/dashboard/admin/products/trash');
+    revalidatePath('/dashboard/super-admin/products/trash');
   } catch (error) {
     console.error('Failed to revalidate paths:', error);
   }
@@ -557,6 +571,60 @@ export const deleteProduct = async (
   );
 
   revalidateProductCaches(slug);
+  return result;
+};
+
+export const getTrashProducts = async (
+  params: GetAllProductsParams = {},
+): Promise<BackendEnvelope<BackendProduct[]>> => {
+  const searchParams = buildProductSearchParams(params);
+  const query = searchParams.toString();
+
+  const accessToken = await getValidAccessTokenForServerActions();
+
+  return requestBackendJson<BackendEnvelope<BackendProduct[]>>(
+    `/product/trash${query ? `?${query}` : ''}`,
+    {
+      method: 'GET',
+      token: accessToken ?? undefined,
+      next: {
+        revalidate: 0,
+      },
+    },
+  );
+};
+
+export const restoreTrashProduct = async (
+  id: string,
+  slug?: string,
+): Promise<BackendEnvelope<BackendProduct>> => {
+  const accessToken = await getValidAccessTokenForServerActions();
+  const result = await requestBackendJson<BackendEnvelope<BackendProduct>>(
+    `/product/trash/restore/${id}`,
+    {
+      method: 'PATCH',
+      token: accessToken ?? undefined,
+    },
+  );
+
+  revalidateProductCaches(result.data?.slug || slug);
+  return result;
+};
+
+export const forceDeleteTrashProduct = async (
+  id: string,
+  slug?: string,
+): Promise<BackendEnvelope<BackendProduct>> => {
+  const accessToken = await getValidAccessTokenForServerActions();
+  const result = await requestBackendJson<BackendEnvelope<BackendProduct>>(
+    `/product/trash/permanent/${id}`,
+    {
+      method: 'DELETE',
+      token: accessToken ?? undefined,
+    },
+  );
+
+  revalidateProductCaches(result.data?.slug || slug);
   return result;
 };
 
