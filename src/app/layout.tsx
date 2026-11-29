@@ -7,6 +7,7 @@ import { FacebookPixelScript } from '@/components/FacebookPixelScript';
 import { FacebookPixel } from '@/components/FacebookPixel';
 import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 import { GoogleTagManager } from '@/components/GoogleTagManager';
+import { GoogleAdSense } from '@/components/GoogleAdSense';
 import { NetworkStatusGate } from '@/components/NetworkStatusGate';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
 // import { NoticePopup } from '@/components/NoticePopup';
@@ -56,6 +57,7 @@ export default function RootLayout({
         <FacebookPixel />
         <GoogleAnalytics />
         <GoogleTagManager />
+        <GoogleAdSense />
         {process.env.NODE_ENV === 'production' && <MicrosoftClarity />}
 
         <UserProvider>
