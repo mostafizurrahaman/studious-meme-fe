@@ -59,6 +59,7 @@ import { formatDashboardDate } from '@/lib/formatDate';
 import { slugify } from '@/lib/slug';
 import type { BackendCategory } from '@/services/Category/mappers';
 import Image from 'next/image';
+import Link from 'next/link';
 import { makeZodResolver } from '@/lib/form-validation';
 import { DeleteConfirmationDialog } from '@/components/dashboard/DeleteConfirmationDialog';
 import { DashboardRichTextEditor } from '@/components/dashboard/DashboardRichTextEditor';
@@ -1442,19 +1443,29 @@ export function DashboardProductsManager({
 
       <ScrollArea className="max-h-[calc(100vh-20rem)] ">
         <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between space-y-0">
             <div>
               <CardTitle>Products</CardTitle>
               <CardDescription>
                 Showing {products.length} of {paginationMeta.total} items
               </CardDescription>
             </div>
-            <TableFilter
-              key={searchTerm}
-              value={search}
-              onChange={handleSearchChange}
-              placeholder="Search products..."
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              {canDelete && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`${pathname}/trash`}>
+                    <Trash2 className="size-4 text-destructive" />
+                    Trash
+                  </Link>
+                </Button>
+              )}
+              <TableFilter
+                key={searchTerm}
+                value={search}
+                onChange={handleSearchChange}
+                placeholder="Search products..."
+              />
+            </div>
           </CardHeader>
           <CardContent>
             <Table>
@@ -1994,9 +2005,9 @@ export function DashboardProductsManager({
 
       <DeleteConfirmationDialog
         open={Boolean(pendingDeleteProduct)}
-        title="Delete product?"
-        description={`This will permanently delete ${pendingDeleteProduct?.title || 'this product'} from the catalog.`}
-        confirmLabel="Delete product"
+        title="Move product to trash?"
+        description={`"${pendingDeleteProduct?.title || 'This product'}" will be moved to Trash and hidden from the storefront. You can restore it anytime within 30 days before automatic permanent deletion.`}
+        confirmLabel="Move to Trash"
         isPending={isPending}
         onOpenChange={open => {
           if (!open) closeDeleteDialog();

@@ -240,6 +240,7 @@ import {
   ShieldUser,
   MapPin,
   ScrollText,
+  Trash2,
 } from 'lucide-react';
 
 import {
@@ -307,6 +308,7 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
     Moderators: ShieldUser,
     Users: UsersIcon,
     Products: ShoppingBag,
+    'Product Trash': Trash2,
     Brands: BadgeCheck,
     Categories: Tags,
     // TODO: add coupons back
@@ -349,6 +351,7 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
           'Users',
           'Audit Logs',
           'Products',
+          'Product Trash',
           'Product Questions',
           'Product Reviews',
           'Brands',
@@ -478,9 +481,17 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
                     </SidebarMenuItem>
                   ) : null}
                   {section.items.map((item) => {
+                    const hasMoreSpecificMatch = section.items.some(
+                      (other) =>
+                        other.href !== item.href &&
+                        other.href.startsWith(`${item.href}/`) &&
+                        (pathname === other.href ||
+                          pathname.startsWith(`${other.href}/`)),
+                    );
                     const active =
                       pathname === item.href ||
-                      (item.href !== `/dashboard/${normalizedRole}` &&
+                      (!hasMoreSpecificMatch &&
+                        item.href !== `/dashboard/${normalizedRole}` &&
                         pathname.startsWith(`${item.href}/`));
 
                     return (
