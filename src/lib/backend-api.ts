@@ -66,7 +66,6 @@ export async function requestBackendJson<T>(
 
   const url = `${(baseUrl ?? getBackendApiBase()).replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
 
-  console.log('🌐 API Request:', method, url);
 
   if (isJsonSerializableBody(body) && !requestHeaders.has('Content-Type')) {
     requestHeaders.set('Content-Type', 'application/json');
@@ -107,10 +106,6 @@ export async function requestBackendJson<T>(
 
   const data = await readJsonSafely(response);
 
-  if (path === '/category/commercial-packaging-equipment') {
-    console.log('📦 Response:', data);
-    console.log('✅ Status:', response.status);
-  }
 
   return data as T;
 }
