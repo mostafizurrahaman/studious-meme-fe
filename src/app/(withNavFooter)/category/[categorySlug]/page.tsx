@@ -68,8 +68,9 @@ export default async function MainCategoryPage({
   }
 
   const searchTerm = query.searchTerm?.trim() ?? '';
-  const page = Math.max(Number(query.page ?? '1') || 1, 1);
-  const limit = Math.max(Number(query.limit ?? 12) || 12, 1);
+  // No pagination on the sub-category list: always load everything on one page.
+  const page = 1;
+  const limit = 1000;
 
   // 1. Fetch main category details for the header, SEO and brand styling
   const backendCategory = await getActiveCategoryBySlug(categorySlug).catch(
@@ -94,7 +95,6 @@ export default async function MainCategoryPage({
 
   const subCategories = subCategoriesResult?.data ?? [];
   const title = 'name' in category ? category.name : category.title;
-  const totalPages = subCategoriesResult?.meta?.totalPages ?? 1;
 
   const stats = [
     {
@@ -280,47 +280,6 @@ export default async function MainCategoryPage({
               </Card>
             )}
 
-            {/* Pagination Controls */}
-            {totalPages > 0 && (
-              <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 p-4 text-sm shadow-sm">
-                <div className="space-y-1">
-                  <p className="text-foreground/60">
-                    Showing {subCategories.length} of{' '}
-                    {subCategoriesResult?.meta?.total ?? subCategories.length}{' '}
-                    subcategories
-                  </p>
-                  <p className="text-xs text-foreground/45">
-                    Page {page} of {totalPages}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {page > 1 ? (
-                    <Link
-                      href={`/category/${categorySlug}?page=${page - 1}${searchTerm ? `&searchTerm=${encodeURIComponent(searchTerm)}` : ''}`}
-                      className="inline-flex h-9 items-center justify-center rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground/70 hover:bg-muted transition"
-                    >
-                      Prev
-                    </Link>
-                  ) : (
-                    <span className="inline-flex h-9 items-center justify-center rounded-full border border-border/40 px-4 py-2 text-xs font-semibold text-foreground/35 cursor-not-allowed">
-                      Prev
-                    </span>
-                  )}
-                  {page < totalPages ? (
-                    <Link
-                      href={`/category/${categorySlug}?page=${page + 1}${searchTerm ? `&searchTerm=${encodeURIComponent(searchTerm)}` : ''}`}
-                      className="inline-flex h-9 items-center justify-center rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground/70 hover:bg-muted transition"
-                    >
-                      Next
-                    </Link>
-                  ) : (
-                    <span className="inline-flex h-9 items-center justify-center rounded-full border border-border/40 px-4 py-2 text-xs font-semibold text-foreground/35 cursor-not-allowed">
-                      Next
-                    </span>
-                  )}
-                </div>
-              </Card>
-            )}
             <div className="mt-5">
               <span className="font-semibold text-lg">Description </span>
               <div
