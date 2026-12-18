@@ -1098,6 +1098,7 @@ export function buildProductSchemas(
     0;
   const reviewCount = reviewSummary?.total ?? (reviews?.length || 0);
 
+  // Only emit rating/review markup backed by real, stored customer reviews.
   const aggregateRating =
     reviewCount > 0 && numRating > 0
       ? {
@@ -1107,54 +1108,29 @@ export function buildProductSchemas(
         bestRating: '5',
         worstRating: '1',
       }
-      : {
-        '@type': 'AggregateRating',
-        ratingValue: 5,
-        reviewCount: 1,
-        bestRating: '5',
-        worstRating: '1',
-      };
-
-  const defaultReview = [
-    {
-      '@type': 'Review',
-      author: {
-        '@type': 'Person',
-        name: 'Verified Customer',
-      },
-      datePublished: product.createdAt
-        ? new Date(product.createdAt).toISOString()
-        : new Date().toISOString(),
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: numRating > 0 ? Math.round(numRating) : 5,
-        bestRating: '5',
-        worstRating: '1',
-      },
-      reviewBody: `Quality hardware product from ${product.brand || siteConfig.name}.`,
-    },
-  ];
+      : undefined;
 
   const formattedReviews =
     reviews && reviews.length > 0
-      ? reviews.slice(0, 10).map(r => ({
-        '@type': 'Review',
-        author: {
-          '@type': 'Person',
-          name: r.userName || r.user?.name || 'Verified Customer',
-        },
-        datePublished: r.createdAt || new Date().toISOString(),
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: r.rating || 5,
-          bestRating: '5',
-          worstRating: '1',
-        },
-        reviewBody:
-          stripHtml(r.comment || r.review || '') ||
-          'Verified purchase review.',
-      }))
-      : defaultReview;
+      ? reviews
+        .slice(0, 10)
+        .map(r => ({
+          '@type': 'Review',
+          author: {
+            '@type': 'Person',
+            name: r.userName || r.user?.name || 'Customer',
+          },
+          datePublished: r.createdAt || new Date().toISOString(),
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: r.rating || 5,
+            bestRating: '5',
+            worstRating: '1',
+          },
+          reviewBody: stripHtml(r.comment || r.review || ''),
+        }))
+        .filter(r => r.reviewBody.length > 0)
+      : [];
 
   const rawDescription =
     product.description || product.features
@@ -1237,8 +1213,8 @@ export function buildProductSchemas(
         name: product.brand || siteConfig.name,
       },
       offers: offer,
-      aggregateRating,
-      review: formattedReviews,
+      ...(aggregateRating ? { aggregateRating } : {}),
+      ...(formattedReviews.length > 0 ? { review: formattedReviews } : {}),
     },
     ...(videoObject ? [videoObject] : []),
   ];

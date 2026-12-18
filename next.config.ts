@@ -118,6 +118,18 @@ const nextConfig: NextConfig = {
       : false,
   },
 
+  async redirects() {
+    // Canonical host: send www -> apex (http and https) with a permanent redirect.
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.malamal.com.bd' }],
+        destination: 'https://malamal.com.bd/:path*',
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     return [
       {
