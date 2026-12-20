@@ -18,7 +18,7 @@ export type DashboardRouteSegment = (typeof DASHBOARD_ROUTE_SEGMENTS)[number];
 export type AuthUser = {
   _id: string;
   name: string;
-  email: string;
+  email?: string;
   image: string;
   role: AuthRole;
   phone?: string;
@@ -28,9 +28,9 @@ export type AuthUser = {
 export type TUser = {
   _id: string;
   name: string;
-  phone: string;
+  phone?: string;
   image: string;
-  email: string;
+  email?: string;
   isActive: boolean;
   createdAt: Date;
 };

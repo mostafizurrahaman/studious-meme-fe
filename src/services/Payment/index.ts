@@ -47,6 +47,7 @@ export type PortPosVerificationResult = {
   invoiceId: string;
   paymentStatus: string;
   orderStatus: string;
+  total?: number;
   verifiedStatus?: string;
 };
 

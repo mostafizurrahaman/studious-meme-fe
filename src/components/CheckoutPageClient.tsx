@@ -82,7 +82,7 @@ function getCheckoutFieldError(
   if (field === 'email') {
     const email = values.email.trim();
 
-    if (!email) return 'Please enter your email address.';
+    if (!email) return undefined; // email is optional
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
       ? undefined
       : 'Please enter a valid email address.';
@@ -394,7 +394,7 @@ export function CheckoutPageClient() {
                 {[
                   ['name', 'Full name', checkout.name],
                   ['phone', 'Phone number', checkout.phone],
-                  ['email', 'Email address', checkout.email],
+                  ['email', 'Email address (optional)', checkout.email],
                 ].map(([key, label, value]) => (
                   <label
                     key={key}

@@ -21,7 +21,7 @@ export async function RoleProfilePage({
   role: AuthRole;
   user: {
     name: string;
-    email: string;
+    email?: string;
     phone?: string;
     dob?: string;
     image?: string;
@@ -49,7 +49,7 @@ export async function RoleProfilePage({
           />
           <div className="space-y-1 text-sm text-muted-foreground">
             <div className="font-semibold text-foreground">{profile.name}</div>
-            <div>{profile.email}</div>
+            <div>{profile.email || profile.phone}</div>
             <div>DOB: {formatDashboardDate(profile.dob, { time: false })}</div>
             <div>{role}</div>
           </div>
@@ -87,7 +87,7 @@ export async function RoleProfilePage({
             <span className="font-semibold">Name:</span> {user.name}
           </div>
           <div>
-            <span className="font-semibold">Email:</span> {user.email}
+            <span className="font-semibold">Email:</span> {user.email || "Not added"}
           </div>
           <div>
             <span className="font-semibold">Role:</span> {role}

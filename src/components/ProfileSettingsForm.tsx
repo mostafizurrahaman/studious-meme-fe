@@ -40,7 +40,7 @@ export function ProfileSettingsForm({
     name: string;
     phone?: string;
     dob?: string;
-    email: string;
+    email?: string;
     image?: string | null;
   };
 }) {
@@ -170,10 +170,18 @@ export function ProfileSettingsForm({
               event.currentTarget.value = '';
             }}
           />
-          <Input value={profile.email} disabled />
+          <Input
+            value={profile.email ?? ''}
+            placeholder="No email added"
+            disabled
+          />
           <Input placeholder="Name" {...profileForm.register('name')} />
           <ErrorText message={profileForm.formState.errors.name?.message} />
-          <Input placeholder="Phone" {...profileForm.register('phone')} />
+          <Input
+            placeholder="Phone (01XXXXXXXXX)"
+            inputMode="tel"
+            {...profileForm.register('phone')}
+          />
           <ErrorText message={profileForm.formState.errors.phone?.message} />
           <Input type="date" {...profileForm.register('dob')} />
           <ErrorText message={profileForm.formState.errors.dob?.message} />
