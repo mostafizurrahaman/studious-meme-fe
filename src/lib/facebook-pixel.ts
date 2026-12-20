@@ -22,6 +22,7 @@ export function isFacebookPixelEnabled() {
 export function trackFacebookPixelEvent(
   eventName: string,
   params?: FacebookPixelEventParams,
+  eventId?: string,
 ) {
   if (typeof window === 'undefined') {
     return;
@@ -29,7 +30,10 @@ export function trackFacebookPixelEvent(
 
   const fire = () => {
     if (typeof window.fbq === 'function') {
-      if (params && Object.keys(params).length > 0) {
+      if (eventId) {
+        // eventID lets Meta de-duplicate this against the server-side CAPI event
+        window.fbq('track', eventName, params ?? {}, { eventID: eventId });
+      } else if (params && Object.keys(params).length > 0) {
         window.fbq('track', eventName, params);
       } else {
         window.fbq('track', eventName);
@@ -118,13 +122,18 @@ export function trackPurchase(
     .map((i) => i.productId)
     .filter((id): id is string => Boolean(id));
   const numItems = items.reduce((sum, i) => sum + i.quantity, 0);
-  trackFacebookPixelEvent('Purchase', {
-    order_id: orderId,
-    content_ids: contentIds,
-    num_items: numItems,
-    value: total,
-    currency: 'BDT',
-  });
+  trackFacebookPixelEvent(
+    'Purchase',
+    {
+      order_id: orderId,
+      content_ids: contentIds,
+      num_items: numItems,
+      value: total,
+      currency: 'BDT',
+    },
+    // Must match getPurchaseEventId() in backend Tracking service
+    `purchase_${orderId}`,
+  );
 }
 
 export function buildFacebookPixelInitScript(pixelId: string) {

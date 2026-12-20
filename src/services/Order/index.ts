@@ -85,6 +85,14 @@ export type CreateOrderPayload = {
   };
   couponCode?: string;
   paymentMethod: 'CASH_ON_DELIVERY' | 'PORTPOS';
+  trackingData?: {
+    gaClientId?: string;
+    fbp?: string;
+    fbc?: string;
+    clientIp?: string;
+    userAgent?: string;
+    eventSourceUrl?: string;
+  };
 };
 
 export type PreviewCheckoutPayload = CreateOrderPayload;

@@ -376,7 +376,7 @@ export function CartPageClient() {
             {[
               ['name', 'Full name', checkout.name],
               ['phone', 'Phone number', checkout.phone],
-              ['email', 'Email address', checkout.email],
+              ['email', 'Email address (optional)', checkout.email],
               ['city', 'City', checkout.city],
             ].map(([key, label, value]) => (
               <label key={key} className="grid gap-2 text-sm font-semibold text-foreground">

@@ -229,8 +229,8 @@ export function MyAccountAuthForm() {
     useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [signupEmail, setSignupEmail] = useState('');
-  const [forgotEmail, setForgotEmail] = useState('');
+  const [signupIdentifier, setSignupIdentifier] = useState('');
+  const [forgotIdentifier, setForgotIdentifier] = useState('');
   const authNoticeShownRef = useRef('');
   const checkoutNoticeShownRef = useRef('');
   const guestCartItems = useCartStore((state) => state.items);
@@ -260,13 +260,19 @@ export function MyAccountAuthForm() {
 
   const signInForm = useForm<SignInValues>({
     resolver: makeZodResolver(authFormSchemas.signIn),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { identifier: '', password: '' },
     mode: 'onTouched',
   });
 
   const signUpForm = useForm<SignUpValues>({
     resolver: makeZodResolver(authFormSchemas.signUp),
-    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: {
+      name: '',
+      phone: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+    },
     mode: 'onTouched',
   });
 
@@ -278,7 +284,7 @@ export function MyAccountAuthForm() {
 
   const forgotPasswordForm = useForm<ForgotPasswordValues>({
     resolver: makeZodResolver(authFormSchemas.forgotPassword),
-    defaultValues: { email: '' },
+    defaultValues: { identifier: '' },
     mode: 'onTouched',
   });
 
@@ -398,7 +404,7 @@ export function MyAccountAuthForm() {
                   if (
                     result.message.toLowerCase().includes('verify your account')
                   ) {
-                    setSignupEmail(values.email);
+                    setSignupIdentifier(values.identifier);
                     setView('signup-otp');
                   }
                   return;
@@ -413,15 +419,17 @@ export function MyAccountAuthForm() {
               })}
             >
               <LabeledInput
-                id="login-email"
-                label="Email address"
-                {...signInForm.register('email')}
-                type="email"
-                placeholder="Email address"
-                autoComplete="email"
+                id="login-identifier"
+                label="Phone number or email"
+                {...signInForm.register('identifier')}
+                type="text"
+                placeholder="01XXXXXXXXX or email address"
+                autoComplete="username"
                 className="h-11 px-4 text-sm"
               />
-              <ErrorText message={signInForm.formState.errors.email?.message} />
+              <ErrorText
+                message={signInForm.formState.errors.identifier?.message}
+              />
               <PasswordField
                 id="signin-password"
                 label="Password"
@@ -470,7 +478,7 @@ export function MyAccountAuthForm() {
                 }
 
                 toast.success(result.message);
-                setSignupEmail(result.email);
+                setSignupIdentifier(result.identifier);
                 setView('signup-otp');
               }, showFirstFormError)}
             >
@@ -483,11 +491,21 @@ export function MyAccountAuthForm() {
               />
               <ErrorText message={signUpForm.formState.errors.name?.message} />
               <LabeledInput
+                id="signup-phone"
+                label="Phone number"
+                {...signUpForm.register('phone')}
+                type="tel"
+                placeholder="Phone number (01XXXXXXXXX)"
+                autoComplete="tel"
+                className="h-11 px-4 text-sm"
+              />
+              <ErrorText message={signUpForm.formState.errors.phone?.message} />
+              <LabeledInput
                 id="signup-email"
-                label="Email address"
+                label="Email address (optional)"
                 {...signUpForm.register('email')}
                 type="email"
-                placeholder="Email address"
+                placeholder="Email address (optional)"
                 autoComplete="email"
                 className="h-11 px-4 text-sm"
               />
@@ -533,7 +551,7 @@ export function MyAccountAuthForm() {
                 const result = await submitSignupOtp(
                   initialState,
                   toFormData({
-                    'otp-email': signupEmail,
+                    'otp-identifier': signupIdentifier,
                     otp: values.otp,
                     guestCartJson,
                   }),
@@ -554,11 +572,11 @@ export function MyAccountAuthForm() {
               })}
             >
               <LabeledInput
-                id="otp-email"
-                label="Email address"
-                name="otp-email"
-                type="email"
-                value={signupEmail}
+                id="otp-identifier"
+                label="Phone number or email"
+                name="otp-identifier"
+                type="text"
+                value={signupIdentifier}
                 readOnly
                 className="h-11 px-4 text-sm"
               />
@@ -585,11 +603,11 @@ export function MyAccountAuthForm() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={isResending || !signupEmail}
+                  disabled={isResending || !signupIdentifier}
                   onClick={() => {
                     setIsResending(true);
                     void (async () => {
-                      const result = await resendSignupOtpAction(signupEmail);
+                      const result = await resendSignupOtpAction(signupIdentifier);
                       setIsResending(false);
                       if (!result?.success) {
                         toast.error(result?.message ?? 'Failed to resend OTP.');
@@ -631,7 +649,7 @@ export function MyAccountAuthForm() {
                       .includes('last otp is valid till now')
                   ) {
                     toast.info(result.message);
-                    setForgotEmail(values.email);
+                    setForgotIdentifier(values.identifier);
                     setView('forgot-otp');
                     return;
                   }
@@ -641,21 +659,21 @@ export function MyAccountAuthForm() {
                 }
 
                 toast.success(result.message);
-                setForgotEmail(values.email);
+                setForgotIdentifier(values.identifier);
                 setView('forgot-otp');
               })}
             >
               <LabeledInput
-                id="forgot-email"
-                label="Email address"
-                {...forgotPasswordForm.register('email')}
-                type="email"
-                placeholder="Email address"
-                autoComplete="email"
+                id="forgot-identifier"
+                label="Phone number or email"
+                {...forgotPasswordForm.register('identifier')}
+                type="text"
+                placeholder="01XXXXXXXXX or email address"
+                autoComplete="username"
                 className="h-11 px-4 text-sm"
               />
               <ErrorText
-                message={forgotPasswordForm.formState.errors.email?.message}
+                message={forgotPasswordForm.formState.errors.identifier?.message}
               />
               <div className="flex flex-wrap gap-3">
                 <Button
@@ -696,11 +714,11 @@ export function MyAccountAuthForm() {
               })}
             >
               <LabeledInput
-                id="forgot-otp-email"
-                label="Email address"
-                name="forgot-otp-email"
-                type="email"
-                value={forgotEmail}
+                id="forgot-otp-identifier"
+                label="Phone number or email"
+                name="forgot-otp-identifier"
+                type="text"
+                value={forgotIdentifier}
                 readOnly
                 className="h-11 px-4 text-sm"
               />
@@ -729,7 +747,7 @@ export function MyAccountAuthForm() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={isResending || !forgotEmail}
+                  disabled={isResending || !forgotIdentifier}
                   onClick={() => {
                     setIsResending(true);
                     void (async () => {
@@ -777,14 +795,14 @@ export function MyAccountAuthForm() {
                 forgotPasswordForm.reset();
                 forgotPasswordOtpForm.reset();
                 forgotPasswordResetForm.reset();
-                setForgotEmail('');
+                setForgotIdentifier('');
                 setView('signin');
               })}
             >
               <div className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-foreground/65">
                 Set a new password for{' '}
                 <span className="font-semibold text-secondary">
-                  {forgotEmail || 'your account'}
+                  {forgotIdentifier || 'your account'}
                 </span>
                 .
               </div>
@@ -840,13 +858,13 @@ export function MyAccountAuthForm() {
           {view === 'signin'
             ? 'Use your existing account to access orders and dashboards.'
             : view === 'signup'
-              ? 'New users receive an OTP by email before the account is activated.'
+              ? 'New users receive an OTP by SMS (and by email, if provided) before the account is activated.'
               : view === 'signup-otp'
-                ? `OTP sent to ${signupEmail || 'your email address'}.`
+                ? `OTP sent to ${signupIdentifier || 'your phone number'}.`
                 : view === 'forgot-email'
-                  ? 'Enter your account email to receive a password reset OTP.'
+                  ? 'Enter your phone number or email to receive a password reset OTP.'
                   : view === 'forgot-otp'
-                    ? `Verify the OTP sent to ${forgotEmail || 'your email address'}.`
+                    ? `Verify the OTP sent to ${forgotIdentifier || 'your phone number'}.`
                     : 'Choose a new password to finish the reset.'}
         </div>
       </Card>

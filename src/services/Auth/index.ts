@@ -28,6 +28,9 @@ type ResetPasswordToken = {
 };
 
 type SignupOtpResponse = {
+  identifier?: string;
+  phone?: string;
+  email?: string;
   userEmail?: string;
 };
 
@@ -107,7 +110,8 @@ export const signInUser = async (
 
 export const signUpUser = async (userData: {
   name: string;
-  email: string;
+  phone: string;
+  email?: string;
   password: string;
 }): Promise<BackendEnvelope<SignupOtpResponse>> => {
   return requestBackendJson<BackendEnvelope<SignupOtpResponse>>(
@@ -120,7 +124,7 @@ export const signUpUser = async (userData: {
 };
 
 export const verifySignupOtp = async (payload: {
-  userEmail: string;
+  identifier: string;
   otp: string;
 }): Promise<BackendEnvelope<AuthTokens>> => {
   const result = await requestBackendJson<BackendEnvelope<AuthTokens>>(
@@ -139,13 +143,13 @@ export const verifySignupOtp = async (payload: {
 };
 
 export const sendSignupOtpAgain = async (
-  userEmail: string,
+  identifier: string,
 ): Promise<BackendEnvelope<SignupOtpResponse>> => {
   return requestBackendJson<BackendEnvelope<SignupOtpResponse>>(
     '/user/send-signup-otp-again',
     {
       method: 'POST',
-      body: { userEmail },
+      body: { identifier },
     },
   );
 };
@@ -229,13 +233,13 @@ export const changePassword = async (data: {
 
 // forgotPassword
 export const forgotPassword = async (
-  email: string,
+  identifier: string,
 ): Promise<BackendEnvelope<ForgotPasswordToken>> => {
   const result = await requestBackendJson<BackendEnvelope<ForgotPasswordToken>>(
     '/user/forgot-password',
     {
       method: 'POST',
-      body: { email },
+      body: { identifier },
     },
   );
 

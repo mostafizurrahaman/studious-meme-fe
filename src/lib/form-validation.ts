@@ -75,6 +75,54 @@ const requiredPhone = () =>
     .regex(/^[0-9+]+$/, { message: 'Invalid phone number format!' })
     .min(10, { message: 'Phone must be at least 10 digits long!' });
 
+// Bangladesh mobile: 01XXXXXXXXX (also accepts +880 / 880 prefixes and spaces/dashes)
+export function normalizeBdPhone(value: string) {
+  let digits = value.trim().replace(/\D/g, '');
+  if (digits.startsWith('880')) digits = digits.slice(2);
+  if (/^1\d{9}$/.test(digits)) digits = `0${digits}`;
+  return digits;
+}
+
+const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
+
+const requiredBdPhone = (label = 'Phone number') =>
+  z
+    .string({ error: `${label} is required!` })
+    .trim()
+    .min(1, { message: `${label} is required!` })
+    .transform(normalizeBdPhone)
+    .refine((value) => BD_PHONE_REGEX.test(value), {
+      message: 'Enter a valid Bangladesh phone number (e.g. 01XXXXXXXXX)!',
+    });
+
+// Email is optional on signup: empty means "not provided"
+const optionalEmail = () =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value.toLowerCase() : ''))
+    .refine((value) => value === '' || z.string().email().safeParse(value).success, {
+      message: 'Invalid email format!',
+    });
+
+// Phone number OR email (used for login / forgot password)
+const phoneOrEmail = () =>
+  z
+    .string({ error: 'Phone number or email is required!' })
+    .trim()
+    .min(1, { message: 'Phone number or email is required!' })
+    .transform((value) =>
+      value.includes('@') ? value.toLowerCase() : normalizeBdPhone(value),
+    )
+    .refine(
+      (value) =>
+        value.includes('@')
+          ? z.string().email().safeParse(value).success
+          : BD_PHONE_REGEX.test(value),
+      { message: 'Enter a valid Bangladesh phone number or email!' },
+    );
+
 const requiredDate = () =>
   z
     .string({ error: 'Date of birth is required!' })
@@ -111,11 +159,11 @@ const requiredNumber = (
 
 export const authFormSchemas = {
   signIn: z.object({
-    email: requiredEmail(),
+    identifier: phoneOrEmail(),
     password: requiredPassword('Password'),
   }),
   forgotPassword: z.object({
-    email: requiredEmail(),
+    identifier: phoneOrEmail(),
   }),
   forgotPasswordOtp: z.object({
     otp: z
@@ -146,7 +194,8 @@ export const authFormSchemas = {
   signUp: z
     .object({
       name: requiredText('Name', 2),
-      email: requiredEmail(),
+      phone: requiredBdPhone(),
+      email: optionalEmail(),
       password: requiredPassword('Password'),
       confirmPassword: z
         .string({ error: 'Confirm password is required!' })
@@ -176,7 +225,7 @@ export const authFormSchemas = {
 export const profileFormSchemas = {
   profile: z.object({
     name: requiredText('Name', 3),
-    phone: requiredPhone(),
+    phone: requiredBdPhone(),
     dob: requiredDate(),
   }),
   password: z.object({

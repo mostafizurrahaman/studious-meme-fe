@@ -30,13 +30,13 @@ export type ForgotPasswordState =
   | {
       ok: false;
       message: string;
-      email?: string;
+      identifier?: string;
       step?: 'email' | 'otp' | 'reset';
     }
   | {
       ok: true;
       message: string;
-      email?: string;
+      identifier?: string;
       step: 'otp' | 'reset' | 'done';
     };
 
@@ -44,14 +44,14 @@ export type SignUpState =
   | {
       ok: false;
       message: string;
-      email?: string;
+      identifier?: string;
       role?: string;
       cartItems?: CartItem[];
     }
   | {
       ok: true;
       message: string;
-      email: string;
+      identifier: string;
       step: 'otp' | 'done';
       role?: string;
       cartItems?: CartItem[];
@@ -149,14 +149,17 @@ export async function submitSignIn(
   _prevState: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
-  const email = readValue(formData, 'email').toLowerCase();
+  const identifier = readValue(formData, 'identifier').toLowerCase();
   const password = readValue(formData, 'password');
 
-  if (!email || !password) {
-    return { ok: false, message: 'Email and password are required.' };
+  if (!identifier || !password) {
+    return {
+      ok: false,
+      message: 'Phone number or email and password are required.',
+    };
   }
 
-  const result = await signInUser({ email, password });
+  const result = await signInUser({ identifier, password });
 
   if (!result?.success) {
     return { ok: false, message: result?.message ?? 'Failed to sign in.' };
@@ -204,30 +207,41 @@ export async function submitSignUp(
   formData: FormData,
 ): Promise<SignUpState> {
   const name = readValue(formData, 'name');
+  const phone = readValue(formData, 'phone');
   const email = readValue(formData, 'email').toLowerCase();
   const password = readValue(formData, 'password');
   const confirmPassword = readValue(formData, 'confirmPassword');
 
-  if (!name || !email || !password || !confirmPassword) {
-    return { ok: false, message: 'All signup fields are required.', email };
+  if (!name || !phone || !password || !confirmPassword) {
+    return {
+      ok: false,
+      message: 'Name, phone number and password are required.',
+      identifier: phone,
+    };
   }
 
   if (password !== confirmPassword) {
-    return { ok: false, message: 'Passwords must match.', email };
+    return { ok: false, message: 'Passwords must match.', identifier: phone };
   }
 
-  const result = await signUpUser({ name, email, password });
+  // email is optional: only send it when provided
+  const result = await signUpUser({
+    name,
+    phone,
+    password,
+    ...(email ? { email } : {}),
+  });
   if (!result?.success) {
     return {
       ok: false,
       message: result?.message ?? 'Failed to create account.',
-      email,
+      identifier: phone,
     };
   }
 
   return {
     ok: true,
-    email: result.data?.userEmail ?? email,
+    identifier: result.data?.identifier ?? result.data?.phone ?? phone,
     step: 'otp',
     message: result.message ?? 'OTP sent successfully.',
   };
@@ -237,23 +251,23 @@ export async function submitSignupOtp(
   _prevState: SignUpState,
   formData: FormData,
 ): Promise<SignUpState> {
-  const userEmail = readValue(formData, 'otp-email').toLowerCase();
+  const identifier = readValue(formData, 'otp-identifier').toLowerCase();
   const otp = readValue(formData, 'otp');
 
-  if (!userEmail || !otp) {
+  if (!identifier || !otp) {
     return {
       ok: false,
-      message: 'Email and OTP are required.',
-      email: userEmail,
+      message: 'Phone number or email and OTP are required.',
+      identifier,
     };
   }
 
-  const result = await verifySignupOtp({ userEmail, otp });
+  const result = await verifySignupOtp({ identifier, otp });
   if (!result?.success) {
     return {
       ok: false,
       message: result?.message ?? 'Failed to verify OTP.',
-      email: userEmail,
+      identifier,
     };
   }
 
@@ -267,7 +281,7 @@ export async function submitSignupOtp(
 
   return {
     ok: true,
-    email: userEmail,
+    identifier,
     step: 'done',
     message: result.message ?? 'Account verified successfully.',
     role: user?.role,
@@ -275,27 +289,31 @@ export async function submitSignupOtp(
   };
 }
 
-export async function resendSignupOtpAction(email: string) {
-  return sendSignupOtpAgain(email);
+export async function resendSignupOtpAction(identifier: string) {
+  return sendSignupOtpAgain(identifier);
 }
 
 export async function submitForgotPassword(
   _prevState: ForgotPasswordState,
   formData: FormData,
 ): Promise<ForgotPasswordState> {
-  const email = readValue(formData, 'email').toLowerCase();
+  const identifier = readValue(formData, 'identifier').toLowerCase();
 
-  if (!email) {
-    return { ok: false, message: 'Email is required.', step: 'email' };
+  if (!identifier) {
+    return {
+      ok: false,
+      message: 'Phone number or email is required.',
+      step: 'email',
+    };
   }
 
-  const result = await forgotPassword(email);
+  const result = await forgotPassword(identifier);
 
   if (!result?.success) {
     return {
       ok: false,
       message: result?.message ?? 'Failed to start password reset.',
-      email,
+      identifier,
       step: 'email',
     };
   }
@@ -303,7 +321,7 @@ export async function submitForgotPassword(
   return {
     ok: true,
     message: result.message ?? 'OTP sent successfully.',
-    email,
+    identifier,
     step: 'otp',
   };
 }

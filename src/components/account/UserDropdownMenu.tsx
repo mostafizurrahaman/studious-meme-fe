@@ -106,7 +106,7 @@ export function UserDropdownMenu({ compact = false }: UserDropdownMenuProps) {
           <div className="mt-1 text-sm font-semibold text-foreground">
             {user.name}
           </div>
-          <div className="text-xs text-muted-foreground">{user.email}</div>
+          <div className="text-xs text-muted-foreground">{user.email || user.phone}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

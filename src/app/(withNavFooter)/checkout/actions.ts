@@ -1,5 +1,6 @@
 'use server';
 
+import { cookies, headers } from 'next/headers';
 import { z } from 'zod';
 import { createOrder, previewCheckout } from '@/services/Order';
 import { BANGLADESH_DISTRICTS } from '@/lib/bangladesh-districts';
@@ -42,11 +43,13 @@ const checkoutSchema = z.object({
     .regex(/^01\d{9}$/, {
       message: 'Please enter a valid Bangladesh phone number.',
     }),
+  // optional: phone-only customers can order without an email
   email: z
     .string()
     .trim()
-    .min(1, { message: 'Please enter your email address.' })
-    .email({ message: 'Please enter a valid email address.' }),
+    .refine((value) => value === '' || z.string().email().safeParse(value).success, {
+      message: 'Please enter a valid email address.',
+    }),
   city: z
     .string()
     .trim()
@@ -114,6 +117,30 @@ function flattenErrors(
       return message ? [[key, message]] : [];
     }),
   ) as CheckoutActionErrors;
+}
+
+// _ga looks like "GA1.1.123456789.1670000000" -> GA4 client_id "123456789.1670000000"
+function parseGaClientId(value?: string) {
+  const match = value?.match(/^GA\d+\.\d+\.(\d+\.\d+)$/);
+  return match?.[1];
+}
+
+// Collect the identifiers Meta CAPI / GA4 need to match the server-side
+// Purchase to the browser session. Cookies and headers are available here
+// because this action runs on the Next.js server.
+async function collectTrackingData() {
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const forwardedFor = headerStore.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const origin = headerStore.get('origin');
+
+  return {
+    gaClientId: parseGaClientId(cookieStore.get('_ga')?.value),
+    fbp: cookieStore.get('_fbp')?.value,
+    fbc: cookieStore.get('_fbc')?.value,
+    clientIp: forwardedFor || headerStore.get('x-real-ip') || undefined,
+    userAgent: headerStore.get('user-agent') || undefined,
+    eventSourceUrl: origin ? `${origin}/checkout` : undefined,
+  };
 }
 
 export async function submitCheckoutAction(
@@ -196,6 +223,7 @@ export async function submitCheckoutAction(
     customer,
     couponCode,
     paymentMethod: normalizedPayment,
+    trackingData: await collectTrackingData(),
   });
 
   if (!orderResult?.success || !orderResult.data) {
