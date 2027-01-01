@@ -2,6 +2,11 @@ import type { CouponVerificationSummary } from '@/lib/coupons';
 
 export const COD_MIN_SUBTOTAL_BDT = 1000;
 
+// Used when a product has no usable weight (older catalog rows have 0).
+// Keep in sync with backend_apis/src/app/modules/Order/order.constants.ts
+export const DEFAULT_WEIGHT_KG = 1;
+export const MIN_WEIGHT_KG = 0.01;
+
 export const SHIPPING_ZONE = {
   INSIDE_DHAKA: 'inside_dhaka',
   OUTSIDE_DHAKA: 'outside_dhaka',
@@ -46,6 +51,14 @@ export function deriveShippingZone(city?: string): ShippingZone {
 
 export function formatShippingZoneLabel(zone: ShippingZone) {
   return zone === SHIPPING_ZONE.INSIDE_DHAKA ? 'Inside Dhaka' : 'Outside Dhaka';
+}
+
+export function resolveWeightKg(value?: number | null) {
+  return typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= MIN_WEIGHT_KG
+    ? value
+    : DEFAULT_WEIGHT_KG;
 }
 
 export function calculateShippingCharge({
@@ -108,14 +121,10 @@ export function calculateFulfillmentSummary({
   );
   const totalWeightKg = Number(
     items
-      .reduce((sum, item) => {
-        const itemWeightKg =
-          typeof item.weightKg === 'number' && Number.isFinite(item.weightKg)
-            ? item.weightKg
-            : 0;
-
-        return sum + itemWeightKg * item.quantity;
-      }, 0)
+      .reduce(
+        (sum, item) => sum + resolveWeightKg(item.weightKg) * item.quantity,
+        0,
+      )
       .toFixed(2),
   );
   const zone = deriveShippingZone(city);

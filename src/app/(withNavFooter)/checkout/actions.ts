@@ -35,7 +35,11 @@ export type CheckoutActionState =
   | { ok: true; orderId: string; gatewayUrl?: string };
 
 const checkoutSchema = z.object({
-  name: z.string().trim().min(1, { message: 'Please enter your full name.' }),
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: 'Please enter your full name.' })
+    .min(2, { message: 'Name must be at least 2 characters long.' }),
   phone: z
     .string()
     .trim()
@@ -66,7 +70,8 @@ const checkoutSchema = z.object({
   address: z
     .string()
     .trim()
-    .min(1, { message: 'Please enter your delivery address.' }),
+    .min(1, { message: 'Please enter your delivery address.' })
+    .min(5, { message: 'Please enter a more detailed delivery address.' }),
 });
 
 function isCartItem(value: unknown): value is CartItem {
