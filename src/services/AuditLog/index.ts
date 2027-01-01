@@ -46,7 +46,7 @@ export type BackendAuditLog = {
   statusCode: number;
   ipAddress?: string;
   userAgent?: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
   timestamp: string;
   createdAt?: string;
   updatedAt?: string;

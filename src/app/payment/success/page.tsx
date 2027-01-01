@@ -10,6 +10,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { verifyPortPosPayment } from '@/services/Payment';
 import { PaymentSuccessPixel } from '@/components/PaymentSuccessPixel';
+import { PayOrderButton } from '@/components/PayOrderButton';
+import { canPayOrder } from '@/lib/order-status';
 
 type Props = {
   searchParams: Promise<{ orderId?: string; invoiceId?: string }>;
@@ -24,6 +26,14 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
     : null;
   const result = verification?.data;
   const isPaid = result?.paymentStatus === 'PAID';
+  const isFailed = result?.paymentStatus === 'FAILED';
+  const canPay =
+    result !== undefined &&
+    canPayOrder({
+      paymentMethod: 'PORTPOS',
+      paymentStatus: result.paymentStatus,
+      status: result.orderStatus,
+    });
   const isVerifying = Boolean(orderId) && verification === null;
 
   return (
@@ -49,7 +59,9 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
                     ? 'Payment confirmed'
                     : isVerifying
                       ? 'Verifying payment'
-                      : 'Payment status pending'}
+                      : isFailed
+                        ? 'Payment failed'
+                        : 'Payment status pending'}
                 </h1>
               </div>
             </div>
@@ -109,9 +121,10 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
             ) : null}
 
             <div className="flex flex-wrap gap-3 pt-2">
+              {canPay ? <PayOrderButton orderId={orderId} /> : null}
               {orderId ? (
-                <Button asChild>
-                  <Link href={`/my-account/orders/${orderId}`}>
+                <Button asChild variant={canPay ? 'outline' : 'default'}>
+                  <Link href={`/dashboard/user/orders/${orderId}`}>
                     <Package className="size-4" />
                     View order
                   </Link>

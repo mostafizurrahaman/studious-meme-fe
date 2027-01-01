@@ -692,7 +692,6 @@ export function DashboardProductsManager({
   categories,
   canDelete = true,
 }: DashboardProductsManagerProps) {
-  console.log(products?.[0]);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

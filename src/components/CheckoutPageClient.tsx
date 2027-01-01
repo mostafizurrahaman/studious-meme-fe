@@ -121,8 +121,6 @@ export function CheckoutPageClient() {
     error: '',
   });
 
-  console.log(result)
-
   const fulfillment = calculateFulfillmentSummary({
     items,
     city: checkout.city,

@@ -45,7 +45,12 @@ export default async function SuperAdminOrdersPage({ searchParams }: Props) {
     const orderId = String(formData.get('orderId') ?? '');
     const status = String(formData.get('status') ?? '') as OrderStatus;
 
-    await updateOrderStatus(orderId, status);
+    const result = await updateOrderStatus(orderId, status).catch(() => null);
+
+    return {
+      ok: Boolean(result?.success),
+      message: result?.message ?? 'Failed to update the order status.',
+    };
   }
 
   return (

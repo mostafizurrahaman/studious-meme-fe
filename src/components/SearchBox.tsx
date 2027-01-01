@@ -155,7 +155,7 @@ export function SearchBox() {
                 Search Results
               </p>
               <p className="text-xs font-bold text-secondary">
-                {results.products.length} products found for "{query}"
+                {results.products.length} products found for &quot;{query}&quot;
               </p>
             </div>
             <Link
