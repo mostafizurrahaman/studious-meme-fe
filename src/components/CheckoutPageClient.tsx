@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
@@ -130,6 +130,8 @@ export function CheckoutPageClient() {
     couponSummary: couponVerification,
   });
   const paymentValue = getCheckoutPaymentLabel(checkout.payment);
+  // Derived only, never saved: the cart is briefly empty while it loads, and
+  // saving PortPOS then would change the customer's choice for good.
   const selectedPayment =
     paymentValue === CASH_ON_DELIVERY_LABEL && !fulfillment.codEligible
       ? PORTPOS_LABEL
@@ -151,14 +153,6 @@ export function CheckoutPageClient() {
     checkout,
     submitAttempted,
   );
-
-  useEffect(() => {
-    if (fulfillment.codEligible || paymentValue !== CASH_ON_DELIVERY_LABEL) {
-      return;
-    }
-
-    updateCheckout('payment', PORTPOS_LABEL);
-  }, [checkout.payment, fulfillment.codEligible, paymentValue, updateCheckout]);
 
   useEffect(() => {
     let active = true;
@@ -303,18 +297,25 @@ export function CheckoutPageClient() {
           <Card className="p-6 shadow-sm">
             <form
               className="grid gap-4"
-              action={(formData) => {
-                if (selectedAddressId) {
-                  formData.set('name', checkout.name);
-                  formData.set('phone', checkout.phone);
-                  formData.set('email', checkout.email);
-                  formData.set('city', checkout.city);
-                  formData.set('address', checkout.address);
-                }
-                formAction(formData);
-              }}
               noValidate
-              onSubmit={() => setSubmitAttempted(true)}
+              // onSubmit instead of action: React resets the form after an action,
+              // which switched the payment radio back after a failed submit.
+              onSubmit={(event) => {
+                event.preventDefault();
+                setSubmitAttempted(true);
+
+                // Send the values from state: the district Select is not a native
+                // field and disabled inputs are left out of FormData.
+                const formData = new FormData(event.currentTarget);
+                formData.set('name', checkout.name);
+                formData.set('phone', checkout.phone);
+                formData.set('email', checkout.email);
+                formData.set('city', checkout.city);
+                formData.set('address', checkout.address);
+                formData.set('note', checkout.note);
+                formData.set('payment', selectedPayment);
+                startTransition(() => formAction(formData));
+              }}
             >
               {!result.ok &&
               result.error &&
