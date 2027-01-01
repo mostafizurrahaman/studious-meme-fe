@@ -107,7 +107,7 @@ export function AddressClient({ initialAddresses }: { initialAddresses: Address[
         <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
           <MapPin className="h-12 w-12 text-muted-foreground/50 mb-4" />
           <h3 className="text-lg font-semibold mb-1">No addresses found</h3>
-          <p className="text-sm text-muted-foreground mb-4">You haven't added any addresses yet.</p>
+          <p className="text-sm text-muted-foreground mb-4">You haven&apos;t added any addresses yet.</p>
           <Button variant="outline" className="cursor-pointer" onClick={() => handleOpenModal()}>Add your first address</Button>
         </Card>
       ) : (

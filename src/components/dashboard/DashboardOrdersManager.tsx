@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { formatDashboardDate } from '@/lib/formatDate';
-import { ORDER_STATUS_OPTIONS } from '@/lib/order-status';
+import { getSelectableOrderStatuses } from '@/lib/order-status';
 import type { BackendOrder } from '@/services/Order';
 
 export function DashboardOrdersManager({
@@ -37,7 +38,9 @@ export function DashboardOrdersManager({
   title: string;
   description: string;
   detailBaseHref: string;
-  updateStatus: (formData: FormData) => Promise<void>;
+  updateStatus: (
+    formData: FormData,
+  ) => Promise<{ ok: boolean; message: string }>;
   paginationMeta: {
     page: number;
     limit: number;
@@ -49,6 +52,18 @@ export function DashboardOrdersManager({
   const router = useRouter();
   const pageHref = (page: number, limit = paginationMeta.limit) =>
     `${listBaseHref}?page=${page}&limit=${limit}`;
+
+  const handleStatusUpdate = async (formData: FormData) => {
+    const result = await updateStatus(formData);
+
+    if (result.ok) {
+      toast.success('Order status updated.');
+    } else {
+      toast.error(result.message);
+    }
+
+    router.refresh();
+  };
 
   return (
     <Card className="shadow-sm">
@@ -140,16 +155,17 @@ export function DashboardOrdersManager({
                 </TableCell>
                 <TableCell className="text-right">
                   <form
-                    action={updateStatus}
+                    action={handleStatusUpdate}
                     className="flex justify-end gap-2"
                   >
                     <input type="hidden" name="orderId" value={order.orderId} />
                     <select
+                      key={order.status}
                       name="status"
                       defaultValue={order.status}
                       className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                     >
-                      {ORDER_STATUS_OPTIONS.map((status) => (
+                      {getSelectableOrderStatuses(order.status).map((status) => (
                         <option key={status} value={status}>
                           {status}
                         </option>

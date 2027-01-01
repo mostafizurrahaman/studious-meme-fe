@@ -88,12 +88,6 @@ export function EditSubCategoryModal({
   const [subCategoryDragging, setSubCategoryDragging] = useState(false);
   const subCategoryImageInputRef = useRef<HTMLInputElement>(null);
 
-  if (!isOpen || !subCategory) {
-    return null;
-  }
-
-  const displayImage = filePreview || subCategory.image || null;
-
   useEffect(() => {
     if (isOpen && subCategory) {
       form.reset({
@@ -119,6 +113,12 @@ export function EditSubCategoryModal({
       return () => URL.revokeObjectURL(objectUrl);
     }
   }, [mediaFile]);
+
+  if (!isOpen || !subCategory) {
+    return null;
+  }
+
+  const displayImage = filePreview || subCategory.image || null;
 
   function refreshWithToast(message: string, type: 'success' | 'error') {
     if (type === 'success') {

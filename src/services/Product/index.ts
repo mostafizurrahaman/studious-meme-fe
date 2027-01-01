@@ -182,8 +182,6 @@ export const getAllProducts = async (
   const searchParams = buildProductSearchParams(params);
   const query = searchParams.toString();
 
-  console.log(searchParams);
-
   return requestBackendJson<BackendEnvelope<BackendProduct[]>>(
     `/product/products${query ? `?${query}` : ''}`,
     {
@@ -221,8 +219,6 @@ const fetchActiveProductsPage = async (
 ) => {
   const searchParams = buildProductSearchParams(pageParams);
   const query = searchParams.toString();
-
-  console.log(searchParams);
 
   return requestBackendJson<BackendEnvelope<BackendProduct[]>>(
     `/product/products/active${query ? `?${query}` : ''}`,

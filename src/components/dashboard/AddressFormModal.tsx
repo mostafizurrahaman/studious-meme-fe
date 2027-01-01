@@ -71,7 +71,7 @@ export function AddressFormModal({
           email: addressToEdit.email,
           district: addressToEdit.district,
           deliveryAddress: addressToEdit.deliveryAddress,
-          type: (addressToEdit.type as any) || 'home',
+          type: (addressToEdit.type as TAddressSchema['type']) || 'home',
           isDefault: !!addressToEdit.isDefault,
         });
       } else {

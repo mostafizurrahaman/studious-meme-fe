@@ -12,7 +12,9 @@ import {
 } from '@/lib/cart';
 import { formatDashboardDate } from '@/lib/formatDate';
 import { useCartStore } from '@/lib/cart-store';
+import { canPayOrder } from '@/lib/order-status';
 import { siteConfig } from '@/lib/seo';
+import { PayOrderButton } from '@/components/PayOrderButton';
 import type { BackendOrder } from '@/services/Order';
 
 export function OrderDetailClient({
@@ -127,6 +129,9 @@ export function OrderDetailClient({
               </div>
             </div>
             <div className="flex flex-wrap gap-2 print:hidden">
+              {canPayOrder(order) ? (
+                <PayOrderButton orderId={order.orderId} />
+              ) : null}
               <Button
                 type="button"
                 onClick={() => window.print()}
