@@ -203,11 +203,10 @@ const productEditSchema = z.object({
     .min(1, { message: 'Rating is required!' }),
 
   weightKg: z
-    .string({ error: 'Weight is required!' })
+    .string()
     .trim()
-    .min(1, { message: 'Weight is required!' })
-    .refine(value => Number(value) > 0, {
-      message: 'Weight must be greater than 0!',
+    .refine(value => value === '' || Number(value) >= 1, {
+      message: 'Weight must be at least 1 kg!',
     }),
 
   sellingUnit: z.enum(SELLING_UNIT_OPTIONS, {
@@ -282,11 +281,10 @@ const productCreateSchema = z.object({
     .min(1, { message: 'Rating is required!' }),
 
   weightKg: z
-    .string({ error: 'Weight is required!' })
+    .string()
     .trim()
-    .min(1, { message: 'Weight is required!' })
-    .refine(value => Number(value) > 0, {
-      message: 'Weight must be greater than 0!',
+    .refine(value => value === '' || Number(value) >= 1, {
+      message: 'Weight must be at least 1 kg!',
     }),
 
   sellingUnit: z.enum(SELLING_UNIT_OPTIONS, {
@@ -516,12 +514,12 @@ function ProductFormSections({
             <DashboardInput
               placeholder="Weight (kg)"
               type="number"
-              min={0.01}
+              min={1}
               step="0.01"
               {...form.register('weightKg')}
             />
             <p className="text-xs text-muted-foreground">
-              Required for shipping calculation.
+              Used for shipping. Leave empty for 1 kg (minimum 1 kg).
             </p>
             <div className="min-h-4" aria-hidden="true" />
             <ErrorText message={form.formState.errors.weightKg?.message} />
@@ -1245,7 +1243,7 @@ export function DashboardProductsManager({
                         values.subCategorySlug?.trim() || undefined,
                       stock: values.stock.trim() ? Number(values.stock) : null,
                       rating: Number(values.rating),
-                      weightKg: Number(values.weightKg),
+                      weightKg: Number(values.weightKg) || 1,
                       sellingUnit: values.sellingUnit,
                       isFeatured: values.isFeatured,
                       isNoCOD: values.isNoCOD,
@@ -1683,7 +1681,7 @@ export function DashboardProductsManager({
                                             ? Number(values.stock)
                                             : null,
                                           rating: Number(values.rating),
-                                          weightKg: Number(values.weightKg),
+                                          weightKg: Number(values.weightKg) || 1,
                                           sellingUnit: values.sellingUnit,
                                           isFeatured: values.isFeatured,
                                           isNoCOD: values.isNoCOD,
